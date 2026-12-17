@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Language Hub Elementary – Exam Prep</title>
+<style>
+  :root {
+    --primary: #1e3a8a;
+    --primary-light: #3b82f6;
+    --primary-bg: #eff6ff;
+    --accent: #0f766e;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --correct: #15803d;
+    --correct-bg: #dcfce7;
+    --correct-border: #86efac;
+    --wrong: #b91c1c;
+    --wrong-bg: #fee2e2;
+    --wrong-border: #fca5a5;
+    --dys-bg: #e8f1f5;
+    --dys-border: #c5dbe6;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 60px;
+  }
+
+  header {
+    background: linear-gradient(135deg, #1e3a8a 0%, #0f766e 100%);
+    color: #fff;
+    padding: 24px 20px 20px;
+    text-align: center;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.15);
+  }
+  header h1 {
+    font-size: 1.65rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+  }
+  header p {
+    font-size: 0.92rem;
+    opacity: 0.92;
+  }
+
+  .sticky-bar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(255,255,255,0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .sticky-inner {
+    max-width: 940px;
+    margin: 0 auto;
+    padding: 10px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 0.86rem;
+    font-weight: 700;
+  }
+  .stat-pill {
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+  }
+  .stat-pill.good { color: var(--correct); background: var(--correct-bg); border-color: var(--correct-border); }
+  .stat-pill.bad { color: var(--wrong); background: var(--wrong-bg); border-color: var(--wrong-border); }
+  .progress-wrap {
+    flex: 1;
+    min-width: 120px;
+    max-width: 240px;
+    height: 10px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--primary-light), var(--accent));
+    transition: width 0.3s ease;
+  }
+  .btn-reset {
+    border: none;
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    background: #e2e8f0;
+    color: #334155;
+  }
+  .btn-reset:hover { background: #cbd5e1; }
+
+  .container {
+    max-width: 940px;
+    margin: 22px auto;
+    padding: 0 16px;
+  }
+
+  .q-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    transition: border-color 0.2s ease;
+  }
+  .q-card.is-correct { border-color: var(--correct-border); }
+  .q-card.is-wrong { border-color: var(--wrong-border); }
+
+  .q-card.dys-block {
+    background: var(--dys-bg);
+    border: 1px solid var(--dys-border);
+  }
+  .dys-title {
+    font-size: 0.96rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: #0f172a;
+    margin-bottom: 14px;
+    letter-spacing: 0.01em;
+  }
+
+  .q-num {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--primary);
+    background: var(--primary-bg);
+    padding: 3px 9px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+  }
+
+  .q-text {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #0f172a;
+    margin-bottom: 12px;
+  }
+  .q-text .blank {
+    display: inline-block;
+    min-width: 72px;
+    border-bottom: 2px solid #94a3b8;
+    text-align: center;
+    padding: 0 4px;
+  }
+
+  .options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 8px;
+  }
+  .opt-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    text-align: left;
+    background: #f8fafc;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 9px;
+    padding: 10px 12px;
+    font-size: 0.92rem;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-family: inherit;
+  }
+  .opt-btn:hover:not(:disabled) {
+    background: var(--primary-bg);
+    border-color: var(--primary-light);
+  }
+  .opt-btn .letter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #e2e8f0;
+    font-size: 0.78rem;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .opt-btn:disabled { cursor: default; opacity: 0.94; }
+  .opt-btn.correct {
+    background: var(--correct-bg);
+    border-color: var(--correct);
+    color: #14532d;
+    font-weight: 700;
+  }
+  .opt-btn.correct .letter { background: var(--correct); color: #fff; }
+  .opt-btn.wrong {
+    background: var(--wrong-bg);
+    border-color: var(--wrong);
+    color: #7f1d1d;
+  }
+  .opt-btn.wrong .letter { background: var(--wrong); color: #fff; }
+
+  .dys-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 8px;
+  }
+  .dys-row td {
+    padding: 8px 10px;
+    vertical-align: middle;
+    background: rgba(255,255,255,0.65);
+    border-top: 1px solid #d5e4ec;
+    border-bottom: 1px solid #d5e4ec;
+  }
+  .dys-row td:first-child {
+    border-left: 1px solid #d5e4ec;
+    border-radius: 8px 0 0 8px;
+    font-size: 0.96rem;
+    font-weight: 500;
+    color: #0f172a;
+  }
+  .dys-row td:last-child {
+    border-right: 1px solid #d5e4ec;
+    border-radius: 0 8px 8px 0;
+    text-align: right;
+    width: 260px;
+  }
+  .dys-row.match-row td:first-child {
+    width: 210px;
+    font-weight: 600;
+  }
+  .dys-row.match-row td:last-child {
+    width: auto;
+    text-align: left;
+  }
+  .dys-row.ok td {
+    background: var(--correct-bg);
+    border-color: var(--correct-border);
+  }
+  .dys-row.no td {
+    background: var(--wrong-bg);
+    border-color: var(--wrong-border);
+  }
+  .dys-select {
+    width: 100%;
+    max-width: 390px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1.5px solid #94a3b8;
+    background: #fff;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #1e293b;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .dys-select.tf-sel {
+    max-width: 130px;
+  }
+  .dys-select:disabled {
+    cursor: default;
+    opacity: 0.95;
+  }
+  .dys-select.ok {
+    border-color: var(--correct);
+    color: #14532d;
+  }
+  .dys-select.no {
+    border-color: var(--wrong);
+    color: #7f1d1d;
+  }
+  .row-fb {
+    display: none;
+    font-size: 0.82rem;
+    margin-top: 6px;
+    padding: 6px 10px;
+    border-radius: 6px;
+  }
+  .row-fb.show { display: block; }
+  .row-fb.ok { background: #f0fdf4; color: #14532d; border: 1px solid var(--correct-border); }
+  .row-fb.no { background: #fef2f2; color: #7f1d1d; border: 1px solid var(--wrong-border); }
+
+  .feedback {
+    display: none;
+    margin-top: 12px;
+    padding: 11px 14px;
+    border-radius: 9px;
+    font-size: 0.88rem;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+  }
+  .feedback.show { display: block; animation: fadeIn 0.2s ease; }
+  .feedback.ok { background: #f0fdf4; border-color: var(--correct-border); }
+  .feedback.no { background: #fef2f2; border-color: var(--wrong-border); }
+  .fb-head { font-weight: 800; margin-bottom: 4px; }
+  .feedback.ok .fb-head { color: var(--correct); }
+  .feedback.no .fb-head { color: var(--wrong); }
+  .fb-exp { color: #334155; margin-bottom: 8px; }
+  .fb-refs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 7px;
+    border-top: 1px dashed #cbd5e1;
+    font-size: 0.78rem;
+  }
+  .ref-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 700;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    color: #1e40af;
+  }
+  .ref-link.tr {
+    color: #0f766e;
+    border-color: #99f6e4;
+    background: #f0fdfa;
+  }
+  .ref-link.yt {
+    color: #b91c1c;
+    border-color: #fecaca;
+    background: #fff5f5;
+  }
+  .ref-link:hover { text-decoration: underline; }
+
+  .resources-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 28px;
+  }
+  .resources-card h2 { font-size: 1.1rem; margin-bottom: 10px; color: var(--primary); }
+  .res-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+  }
+  .res-box {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 0.88rem;
+  }
+  .res-box h3 { font-size: 0.92rem; margin-bottom: 6px; color: #0f172a; }
+  .res-box ul { padding-left: 18px; }
+  .res-box li { margin-bottom: 4px; }
+  .res-box a { color: #1d4ed8; text-decoration: none; font-weight: 600; }
+  .res-box a:hover { text-decoration: underline; }
+
+  footer {
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-top: 24px;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @media (max-width: 680px) {
+    .dys-row td, .dys-row.match-row td:first-child, .dys-row td:last-child {
+      display: block;
+      width: 100%;
+      border: 1px solid #d5e4ec;
+      text-align: left;
+    }
+    .dys-row td:first-child { border-radius: 8px 8px 0 0; border-bottom: none; }
+    .dys-row td:last-child { border-radius: 0 0 8px 8px; }
+    .dys-select, .dys-select.tf-sel { max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Language Hub Elementary – Sınav Hazırlık Testi</h1>
+  <p>60 soruluk etkileşimli pratik testi. Bir seçeneğe tıkladığınızda veya seçtiğinizde doğru cevap, Türkçe açıklama ve konu anlatım bağlantıları otomatik açılır.</p>
+</header>
+
+<div class="sticky-bar">
+  <div class="sticky-inner">
+    <div class="stats">
+      <span class="stat-pill" id="stat-answered">Cevaplanan: 0 / 60</span>
+      <span class="stat-pill good" id="stat-correct">Doğru: 0</span>
+      <span class="stat-pill bad" id="stat-wrong">Yanlış: 0</span>
+    </div>
+    <div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+    <button class="btn-reset" onclick="resetAll()">Sıfırla</button>
+  </div>
+</div>
+
+<div class="container">
+  <div id="quiz-root"></div>
+
+  <div class="resources-card">
+    <h2>Temelden Tekrar ve Pekiştirme İçin Kaynaklar</h2>
+    <div class="res-grid">
+      <div class="res-box">
+        <h3>🇹🇷 Türkçe Konu Anlatımlı YouTube Aramaları</h3>
+        <ul>
+          <li><a href="https://www.youtube.com/results?search_query=ingilizce+present+simple+konu+anlatimi+a1" target="_blank" rel="noopener">Present Simple (Geniş Zaman) Türkçe Anlatım</a></li>
+          <li><a href="https://www.youtube.com/results?search_query=ingilizce+have+to+has+to+dont+have+to+konu+anlatimi" target="_blank" rel="noopener">Have to / Don't have to Türkçe Anlatım</a></li>
+          <li><a href="https://www.youtube.com/results?search_query=ingilizce+there+is+there+are+konu+anlatimi" target="_blank" rel="noopener">There is / There are Türkçe Anlatım</a></li>
+          <li><a href="https://www.youtube.com/results?search_query=ingilizce+in+on+at+zaman+edatlari+konu+anlatimi" target="_blank" rel="noopener">in / on / at Zaman Edatları Türkçe Anlatım</a></li>
+        </ul>
+      </div>
+      <div class="res-box">
+        <h3>🌐 Alıştırma Siteleri (İngilizce)</h3>
+        <ul>
+          <li><a href="https://learnenglish.britishcouncil.org/grammar/a1-a2-grammar" target="_blank" rel="noopener">British Council – A1/A2 Grammar</a></li>
+          <li><a href="https://www.perfect-english-grammar.com/" target="_blank" rel="noopener">Perfect English Grammar</a></li>
+          <li><a href="https://test-english.com/grammar-points/a1/" target="_blank" rel="noopener">Test-English – A1 Grammar Exercises</a></li>
+          <li><a href="https://www.oxfordlearnersdictionaries.com/" target="_blank" rel="noopener">Oxford Learner's Dictionaries</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Language Hub Elementary • Sınav Hazırlık Testi
+  </footer>
+</div>
+
+<script>
+const REFS = {
+  ps_freq: {
+    trLabel: "Türkçe Anlatım: Geniş Zaman & Sıklık Zarfları",
+    trUrl: "https://www.youtube.com/results?search_query=ingilizce+present+simple+siklik+zarflari+turkce+konu+anlatimi",
+    siteLabel: "British Council: Present Simple",
+    siteUrl: "https://learnenglish.britishcouncil.org/grammar/a1-a2-grammar/present-simple",
+    ytLabel: "EN YouTube: Adverbs of Frequency",
+    ytUrl: "https://www.youtube.com/results?search_query=adverbs+of+frequency+present+simple+elementary"
+  },
+  have_to: {
+    trLabel: "Türkçe Anlatım: Have to / Don't have to",
+    trUrl: "https://www.youtube.com/results?search_query=ingilizce+have+to+has+to+dont+have+to+turkce+konu+anlatimi",
+    siteLabel: "British Council: Have to",
+    siteUrl: "https://learnenglish.britishcouncil.org/grammar/a1-a2-grammar/modals-obligation",
+    ytLabel: "EN YouTube: Have to vs Don't have to",
+    ytUrl: "https://www.youtube.com/results?search_query=have+to+dont+have+to+a1+a2+english"
+  },
+  wh_q: {
+    trLabel: "Türkçe Anlatım: Wh- Soru Kalıpları",
+    trUrl: "https://www.youtube.com/results?search_query=ingilizce+wh+soru+kelimeleri+turkce+konu+anlatimi+a1",
+    siteLabel: "Perfect English: Wh- Questions",
+    siteUrl: "https://www.perfect-english-grammar.com/present-simple-exercise-6.html",
+    ytLabel: "EN YouTube: Wh- Questions",
+    ytUrl: "https://www.youtube.com/results?search_query=wh+questions+present+simple+elementary"
+  },
+  there_is: {
+    trLabel: "Türkçe Anlatım: There is / There are",
+    trUrl: "https://www.youtube.com/results?search_query=ingilizce+there+is+there+are+turkce+konu+anlatimi",
+    siteLabel: "British Council: There is / There are",
+    siteUrl: "https://learnenglish.britishcouncil.org/grammar/a1-a2-grammar/there-is-there-are",
+    ytLabel: "EN YouTube: There is / There are",
+    ytUrl: "https://www.youtube.com/results?search_query=there+is+there+are+some+any+elementary"
+  },
+  imp_can: {
+    trLabel: "Türkçe Anlatım: Emir Cümleleri & Can/Can't",
+    trUrl: "https://www.youtube.com/results?search_query=ingilizce+emir+cumleleri+can+cant+turkce+konu+anlatimi",
+    siteLabel: "Test-English: Imperatives",
+    siteUrl: "https://test-english.com/grammar-points/a1/imperatives/",
+    ytLabel: "EN YouTube: Imperatives & Can/Can't",
+    ytUrl: "https://www.youtube.com/results?search_query=imperatives+and+can+cant+english+a1"
+  },
+  prep_time: {
+    trLabel: "Türkçe Anlatım: in / on / at Zaman Edatları",
+    trUrl: "https://www.youtube.com/results?search_query=ingilizce+in+on+at+zaman+edatlari+turkce+konu+anlatimi",
+    siteLabel: "British Council: in / on / at",
+    siteUrl: "https://learnenglish.britishcouncil.org/grammar/a1-a2-grammar/prepositions-time-at-in-on",
+    ytLabel: "EN YouTube: In, On, At (Time)",
+    ytUrl: "https://www.youtube.com/results?search_query=in+on+at+prepositions+of+time+a1"
+  },
+  jobs: {
+    trLabel: "Türkçe Anlatım: Meslekler (Jobs) Kelimeleri",
+    trUrl: "https://www.youtube.com/results?search_query=ingilizce+meslekler+a1+turkce+anlatim",
+    siteLabel: "British Council: Jobs Vocabulary",
+    siteUrl: "https://learnenglish.britishcouncil.org/vocabulary/a1-a2-vocabulary/jobs",
+    ytLabel: "EN YouTube: Jobs & Work",
+    ytUrl: "https://www.youtube.com/results?search_query=jobs+and+occupations+vocabulary+a1+a2"
+  },
+  places_home: {
+    trLabel: "Türkçe Anlatım: Evin Bölümleri & Mekanlar",
+    trUrl: "https://www.youtube.com/results?search_query=ingilizce+ev+bolumleri+esyalar+mekanlar+turkce+anlatim",
+    siteLabel: "British Council: Homes & Rooms",
+    siteUrl: "https://learnenglish.britishcouncil.org/vocabulary/a1-a2-vocabulary/the-home",
+    ytLabel: "EN YouTube: Rooms & Places",
+    ytUrl: "https://www.youtube.com/results?search_query=rooms+furniture+places+in+town+a1+english"
+  },
+  comm: {
+    trLabel: "Türkçe Anlatım: Günlük İngilizce Diyaloglar",
+    trUrl: "https://www.youtube.com/results?search_query=a1+gunluk+ingilizce+konusma+kaliplari+turkce",
+    siteLabel: "BBC Learning English",
+    siteUrl: "https://www.bbc.co.uk/learningenglish/",
+    ytLabel: "EN YouTube: Everyday Dialogues",
+    ytUrl: "https://www.youtube.com/results?search_query=everyday+english+dialogues+elementary+a1+a2"
+  }
+};
+
+// Total = 60 questions in exact DYS / Moodle visual style:
+// - 25 Multiple Choice (balanced A=6, B=6, C=6, D=7)
+// - 2 DYS Matching blocks x 10 items = 20 questions (each has 12 options = 2 distractors)
+// - 3 DYS True/False blocks x 5 items = 15 questions (8 TRUE / 7 FALSE)
+const ITEMS = [
+  { type: "mc", id: 1, ref: "have_to", text: "_____ your sister _____ to travel a lot for her job?", options: ["Do / has", "Does / have", "Does / has", "Do / have"], ans: 1, exp: "Tekil öznede (your sister) soru cümlesi 'Does' ile kurulur ve ardından gelen fiil yalın halde ('have') kullanılır." },
+  { type: "mc", id: 2, ref: "there_is", text: "In the kitchen, _____ a cooker, and _____ two big cupboards.", options: ["there are / there is", "is there / are there", "there is / there are", "there is / there is"], ans: 2, exp: "Tekil isim (a cooker) için 'there is', çoğul isim (two big cupboards) için 'there are' kullanılır." },
+  { type: "mc", id: 3, ref: "jobs", text: "A _____ flies all over the world, and a _____ works with cars.", options: ["pilot / mechanic", "dentist / hairdresser", "pilot / journalist", "nurse / mechanic"], ans: 0, exp: "Uçak kullanan kişi 'pilot', araba tamir eden kişi 'mechanic' olarak adlandırılır." },
+
+  // DYS TRUE / FALSE BLOCK 1 (Questions 4-8)
+  {
+    type: "tf_block",
+    blockId: "tf1",
+    title: "DECIDE WHETHER THE FOLLOWING STATEMENTS ARE TRUE (T) OR FALSE (F).",
+    ref: "ps_freq",
+    rows: [
+      { id: 4, text: "You never can get up early in the morning.", ans: "FALSE", exp: "Modal fiilden ('can') sonra sıklık zarfı gelir: 'You can never get up early...'" },
+      { id: 5, text: "My gym is always busy at the weekend.", ans: "TRUE", exp: "'Be' fiilinden sonra sıklık zarfı ('is always') ve 'at the weekend' kullanımı doğrudur." },
+      { id: 6, text: "Do they has to work with children?", ans: "FALSE", exp: "Soru cümlesinde yardımcı fiil varken ana fiil yalın kalır: 'Do they have to work...?'" },
+      { id: 7, text: "They don't have lunch before one o'clock.", ans: "TRUE", exp: "'They' öznesiyle 'don't have' doğru kullanımdır." },
+      { id: 8, text: "Why don't she come to the party?", ans: "FALSE", exp: "'She' (3. tekil şahıs) ile 'doesn't' kullanılmalıdır: 'Why doesn't she come...?'" }
+    ]
+  },
+
+  { type: "mc", id: 9, ref: "have_to", text: "We _____ work on Sundays, because our office _____ closed at the weekend.", options: ["doesn't have to / are", "haven't to / is", "don't has to / are", "don't have to / is"], ans: 3, exp: "'We' öznesiyle olumsuzluk 'don't have to' olur. 'Our office' tekil olduğu için 'is' kullanılır." },
+  { type: "mc", id: 10, ref: "places_home", text: "We sit around the table in the _____, and we watch TV on the sofa in the _____.", options: ["bathroom / kitchen", "dining room / living room", "bedroom / garden", "kitchen / garage"], ans: 1, exp: "Yemek masası 'dining room'da, televizyon ve koltuk 'living room'da bulunur." },
+
+  // DYS MATCHING BLOCK 1: 10 ITEMS — JOBS & WORK (Questions 11-20, 12 options = 2 distractors)
+  {
+    type: "match_block",
+    blockId: "m1",
+    title: "MATCH THE JOBS AND WORK TERMS WITH THEIR DESCRIPTIONS.",
+    ref: "jobs",
+    options: [
+      "Reports the world news for a newspaper or TV",
+      "Flies airplanes all over the world",
+      "Repairs cars and engines in a garage",
+      "Cuts and styles people's hair every day",
+      "Helps keep people and streets safe",
+      "Checks and cleans people's teeth",
+      "Works in a hospital and helps sick people",
+      "Helps customers in a store or shop",
+      "Designs buildings, clothes, or websites",
+      "Builds roads, bridges, or machines",
+      "A regular daytime job from 9 am to 5 pm",
+      "Twelve o'clock at night (12:00 am)"
+    ],
+    rows: [
+      { id: 11, term: "Journalist", ans: "Reports the world news for a newspaper or TV", exp: "Haber yapan meslek 'journalist'tir." },
+      { id: 12, term: "Pilot", ans: "Flies airplanes all over the world", exp: "Uçak kullanan kişi 'pilot'tur." },
+      { id: 13, term: "Mechanic", ans: "Repairs cars and engines in a garage", exp: "Araba tamir eden kişi 'mechanic'tir." },
+      { id: 14, term: "Hairdresser", ans: "Cuts and styles people's hair every day", exp: "Saç kesen meslek 'hairdresser'dır." },
+      { id: 15, term: "Police officer", ans: "Helps keep people and streets safe", exp: "Güvenliği sağlayan meslek 'police officer'dır." },
+      { id: 16, term: "Dentist", ans: "Checks and cleans people's teeth", exp: "Dişlere bakan meslek 'dentist'tir." },
+      { id: 17, term: "Doctor / Nurse", ans: "Works in a hospital and helps sick people", exp: "Hastanede hastalara yardım eden kişi 'doctor / nurse'dür." },
+      { id: 18, term: "Shop assistant", ans: "Helps customers in a store or shop", exp: "Mağazada müşterilere yardımcı olan kişi 'shop assistant'tır." },
+      { id: 19, term: "Designer", ans: "Designs buildings, clothes, or websites", exp: "Tasarım yapan kişi 'designer'dır." },
+      { id: 20, term: "Engineer", ans: "Builds roads, bridges, or machines", exp: "Yol, köprü veya makine tasarlayıp yapan meslek 'engineer'dır." }
+    ]
+  },
+
+  { type: "mc", id: 21, ref: "wh_q", text: "_____ _____ does this notebook cost?", options: ["How / many", "What / long", "How / much", "Where / much"], ans: 2, exp: "Fiyat sorarken 'How much does ... cost?' kalıbı kullanılır." },
+  { type: "mc", id: 22, ref: "imp_can", text: "Please _____ quiet in the library, and _____ your phone in lessons.", options: ["is / not use", "being / doesn't use", "to be / don't use", "be / don't use"], ans: 3, exp: "Emir cümlesi yalın fiille ('be') kurulur; olumsuz emir 'don't + fiil' ('don't use') şeklindedir." },
+  { type: "mc", id: 23, ref: "have_to", text: "_____ your parents _____ to get up early every morning?", options: ["Do / have", "Does / have", "Do / has", "Are / have"], ans: 0, exp: "Çoğul öznede (your parents) 'Do' yardımcı fiili ve yalın 'have to' kullanılır." },
+  { type: "mc", id: 24, ref: "there_is", text: "_____ there _____ chairs near the dining table?", options: ["Is / any", "Are / any", "Are / a", "Is / some"], ans: 1, exp: "Çoğul soru cümlelerinde 'Are there any ...?' kalıbı kullanılır." },
+  { type: "mc", id: 25, ref: "jobs", text: "A _____ works in a hospital, and a _____ designs buildings or clothes.", options: ["pilot / mechanic", "dentist / journalist", "doctor / designer", "hairdresser / nurse"], ans: 2, exp: "Hastanede çalışan 'doctor', tasarım yapan 'designer'dır." },
+
+  // DYS TRUE / FALSE BLOCK 2 (Questions 26-30)
+  {
+    type: "tf_block",
+    blockId: "tf2",
+    title: "DECIDE WHETHER THE FOLLOWING STATEMENTS ARE TRUE (T) OR FALSE (F).",
+    ref: "have_to",
+    rows: [
+      { id: 26, text: "You haven't to work long hours.", ans: "FALSE", exp: "'Have to' olumsuz yapılırken 'don't have to' kullanılır: 'You don't have to work...'" },
+      { id: 27, text: "Who do you usually work with?", ans: "TRUE", exp: "Soru kelimesi, yardımcı fiil ('do'), özne ve yalın fiil dizilimi doğrudur." },
+      { id: 28, text: "Students have to do an exam at the end of the term.", ans: "TRUE", exp: "'Make an exam' değil, 'do an exam' veya 'take an exam' kullanılır." },
+      { id: 29, text: "Is there any chairs near the table?", ans: "FALSE", exp: "'Chairs' çoğul olduğu için 'Are there any chairs...?' denmelidir." },
+      { id: 30, text: "There isn't a coffee machine in the kitchen.", ans: "TRUE", exp: "Tekil isim ('a coffee machine') ile 'There isn't' kullanımı doğrudur." }
+    ]
+  },
+
+  { type: "mc", id: 31, ref: "have_to", text: "My brother _____ have to wear a uniform, but he _____ to arrive at 8.30 am.", options: ["don't / have", "doesn't / have", "isn't / has", "doesn't / has"], ans: 3, exp: "'My brother' (he) ile olumsuz 'doesn't have to', olumlu ise 'has to' şeklinde çekimlenir." },
+  { type: "mc", id: 32, ref: "places_home", text: "Put your dirty clothes in the _____, and put the dirty plates in the _____.", options: ["washing machine / dishwasher", "fridge / cooker", "cupboard / sink", "bath / sofa"], ans: 0, exp: "Kirli kıyafetler 'washing machine', kirli tabaklar 'dishwasher' içine konur." },
+  { type: "mc", id: 33, ref: "wh_q", text: "_____ _____ do you usually start your English lesson?", options: ["How / time", "What / time", "Who / time", "Where / time"], ans: 1, exp: "Saat sorarken 'What time' kullanılır; 'How time' hatalıdır." },
+  { type: "mc", id: 34, ref: "imp_can", text: "Please _____ up and _____ this word for me.", options: ["standing / to spell", "to stand / spells", "stand / spell", "stood / spell"], ans: 2, exp: "Emir kiplerinde fiil daima yalın (V1) haldedir: 'stand' ve 'spell'." },
+  { type: "mc", id: 35, ref: "have_to", text: "_____ the meeting _____ to be on Saturday morning?", options: ["Do / has", "Does / has", "Is / have", "Does / have"], ans: 3, exp: "'The meeting' tekil olduğundan soru 'Does' ile başlar ve 'have to' yalın kalır." },
+
+  // DYS MATCHING BLOCK 2: 10 ITEMS — PLACES, OBJECTS & ADJECTIVES (Questions 36-45, 12 options = 2 distractors)
+  {
+    type: "match_block",
+    blockId: "m2",
+    title: "MATCH THE PLACES, OBJECTS AND ADJECTIVES WITH THEIR MEANINGS.",
+    ref: "places_home",
+    options: [
+      "A kitchen machine for dirty plates and glasses",
+      "A building where you watch plays on a stage",
+      "A place where you go to do exercise",
+      "A quiet place where you borrow books",
+      "A busy place where planes take off and land",
+      "A place where you buy fruit and food",
+      "A machine where you wash dirty clothes",
+      "A kitchen appliance that keeps food cold",
+      "A place where you wash your hands in the kitchen",
+      "Liked by many people",
+      "Very bad",
+      "Really good or wonderful"
+    ],
+    rows: [
+      { id: 36, term: "Dishwasher", ans: "A kitchen machine for dirty plates and glasses", exp: "Kirli tabak ve bardaklar 'dishwasher' (bulaşık makinesi) içine konur." },
+      { id: 37, term: "Theatre", ans: "A building where you watch plays on a stage", exp: "Tiyatro oyunlarının izlendiği yer 'theatre'dır." },
+      { id: 38, term: "Gym", ans: "A place where you go to do exercise", exp: "Egzersiz yapılan yer 'gym' (spor salonu)dur." },
+      { id: 39, term: "Library", ans: "A quiet place where you borrow books", exp: "Kitap ödünç alınan yer 'library' (kütüphane)dir." },
+      { id: 40, term: "Airport", ans: "A busy place where planes take off and land", exp: "Uçakların kalkıp indiği yer 'airport' (havalimanı)dır." },
+      { id: 41, term: "Supermarket", ans: "A place where you buy fruit and food", exp: "Meyve ve yiyecek alınan yer 'supermarket'tir." },
+      { id: 42, term: "Washing machine", ans: "A machine where you wash dirty clothes", exp: "Kirli kıyafetlerin yıkandığı makine 'washing machine'dir." },
+      { id: 43, term: "Fridge", ans: "A kitchen appliance that keeps food cold", exp: "Yiyecekleri soğuk tutan cihaz 'fridge' (buzdolabı)dir." },
+      { id: 44, term: "Popular", ans: "Liked by many people", exp: "Birçok kişi tarafından sevilen anlamına gelen sıfat 'popular'dır." },
+      { id: 45, term: "Terrible", ans: "Very bad", exp: "'Çok kötü' anlamına gelen sıfat 'terrible'dır." }
+    ]
+  },
+
+  { type: "mc", id: 46, ref: "jobs", text: "You need to _____ a degree and get a _____ to become an engineer.", options: ["study / qualification", "make / uniform", "take / midnight", "go / subject"], ans: 0, exp: "Doğru eşdizimler (collocations): 'study a degree' ve 'get a qualification'." },
+  { type: "mc", id: 47, ref: "there_is", text: "There _____ any plants in the kitchen, and there _____ a coffee machine.", options: ["isn't / aren't", "aren't / isn't", "aren't / aren't", "isn't / isn't"], ans: 1, exp: "'Any plants' çoğul olduğu için 'aren't', 'a coffee machine' tekil olduğu için 'isn't' kullanılır." },
+  { type: "mc", id: 48, ref: "wh_q", text: "_____ _____ holiday do you take every summer?", options: ["How / many", "What / much", "How / much", "Why / much"], ans: 2, exp: "'Holiday' burada sayılamayan (uncountable) olarak kullanıldığı için 'How much' gerekir." },
+  { type: "mc", id: 49, ref: "places_home", text: "You can borrow books from the _____, and you can buy fruit at the _____.", options: ["museum / cinema", "airport / gym", "theatre / hospital", "library / supermarket"], ans: 3, exp: "Kitap ödünç alınan yer 'library', meyve alınan yer 'supermarket'tir." },
+  { type: "mc", id: 50, ref: "imp_can", text: "Can he _____ to his office? — Sorry, he _____ because it is very far.", options: ["walk / can't", "to walk / can't", "walks / doesn't", "walk / don't"], ans: 0, exp: "'Can' modal fiilinden sonra fiil yalın ('walk') gelir; olumsuz kısa cevap 'can't' olur." },
+
+  // DYS TRUE / FALSE BLOCK 3 (Questions 51-55)
+  {
+    type: "tf_block",
+    blockId: "tf3",
+    title: "DECIDE WHETHER THE FOLLOWING STATEMENTS ARE TRUE (T) OR FALSE (F).",
+    ref: "imp_can",
+    rows: [
+      { id: 51, text: "There is two showers in the apartment.", ans: "FALSE", exp: "'Two showers' çoğul olduğu için 'There are two showers...' olmalıdır." },
+      { id: 52, text: "Please be quiet when she enters the room.", ans: "TRUE", exp: "Emir cümlesinde 'be' fiili yalın halde kullanılır." },
+      { id: 53, text: "Please doesn't walk home alone.", ans: "FALSE", exp: "Emir cümlelerinde her zaman 'don't' kullanılır: 'Please don't walk home alone.'" },
+      { id: 54, text: "A washing machine is used for washing dirty clothes.", ans: "TRUE", exp: "Çamaşır makinesi kirli kıyafetleri yıkamak için kullanılır." },
+      { id: 55, text: "The view from this window is amazing!", ans: "TRUE", exp: "Manzara için 'amazing' sıfatı hem dilbilgisi hem anlam açısından doğrudur." }
+    ]
+  },
+
+  { type: "mc", id: 56, ref: "wh_q", text: "_____ do you usually work with, and _____ do you like working there?", options: ["When / where", "Who / why", "What / who", "How / what"], ans: 1, exp: "Kişi sorarken 'Who', sebep sorarken 'why' kullanılır." },
+  { type: "mc", id: 57, ref: "jobs", text: "Next year, I want to _____ a course in French and _____ to be a teacher.", options: ["make / work", "go / train", "do / train", "have / study"], ans: 2, exp: "'Do a course' (kurs almak) ve 'train to be a teacher' doğru kalıplardır." },
+  { type: "mc", id: 58, ref: "there_is", text: "_____ there a lamp next to the bed, or _____ there two showers in the flat?", options: ["Are / is", "Is / is", "Are / are", "Is / are"], ans: 3, exp: "'A lamp' tekil ('Is there'), 'two showers' çoğul ('are there') gerektirir." },
+  { type: "mc", id: 59, ref: "prep_time", text: "Sarah finishes work _____ five o'clock, and our birthdays are _____ October.", options: ["on / at", "in / on", "at / in", "at / on"], ans: 2, exp: "Saatlerde 'at', aylarda 'in' edatı kullanılır." },
+  { type: "mc", id: 60, ref: "comm", text: "A: 'Would you like to _____ lunch with me _____ Sunday?'  B: 'Yes, I'd love to!'", options: ["do / at", "make / in", "take / on", "have / on"], ans: 3, exp: "'Have lunch' (öğle yemeği yemek) ve günlerle birlikte 'on Sunday' kullanılır." }
+];
+
+const state = { answered: {} };
+
+function refLinksHtml(refKey) {
+  const r = REFS[refKey] || REFS.comm;
+  return `
+    <div class="fb-refs">
+      <a class="ref-link tr" href="${r.trUrl}" target="_blank" rel="noopener">🇹🇷 ${r.trLabel}</a>
+      <a class="ref-link" href="${r.siteUrl}" target="_blank" rel="noopener">🌐 ${r.siteLabel}</a>
+      <a class="ref-link yt" href="${r.ytUrl}" target="_blank" rel="noopener">▶ ${r.ytLabel}</a>
+    </div>`;
+}
+
+function updateStats() {
+  const keys = Object.keys(state.answered);
+  const total = keys.length;
+  const correct = keys.filter(k => state.answered[k].correct).length;
+  const wrong = total - correct;
+  document.getElementById("stat-answered").textContent = `Cevaplanan: ${total} / 60`;
+  document.getElementById("stat-correct").textContent = `Doğru: ${correct}`;
+  document.getElementById("stat-wrong").textContent = `Yanlış: ${wrong}`;
+  document.getElementById("progress-bar").style.width = `${(total / 60) * 100}%`;
+}
+
+function formatText(t) {
+  return t.replace(/_____/g, '<span class="blank">&nbsp;</span>');
+}
+
+function renderAll() {
+  const root = document.getElementById("quiz-root");
+  let html = "";
+
+  ITEMS.forEach(item => {
+    if (item.type === "mc") {
+      const letters = ["A", "B", "C", "D"];
+      html += `
+        <div class="q-card" id="card-${item.id}">
+          <span class="q-num">Soru ${item.id}</span>
+          <div class="q-text">${formatText(item.text)}</div>
+          <div class="options">
+            ${item.options.map((opt, idx) => `
+              <button class="opt-btn" id="opt-${item.id}-${idx}" onclick="answerMC(${item.id}, ${idx})">
+                <span class="letter">${letters[idx]}</span>
+                <span>${opt}</span>
+              </button>`).join("")}
+          </div>
+          <div class="feedback" id="fb-${item.id}"></div>
+        </div>`;
+    } else if (item.type === "tf_block") {
+      html += `
+        <div class="q-card dys-block" id="card-${item.blockId}">
+          <div class="dys-title">${item.title}</div>
+          <table class="dys-table">
+            ${item.rows.map(r => `
+              <tr class="dys-row" id="drow-${r.id}">
+                <td>
+                  <div>${r.text}</div>
+                  <div class="row-fb" id="rfb-${r.id}"></div>
+                </td>
+                <td>
+                  <select class="dys-select tf-sel" id="dsel-${r.id}" onchange="answerTFBlock('${item.blockId}', ${r.id})">
+                    <option value="">Seç...</option>
+                    <option value="FALSE">FALSE</option>
+                    <option value="TRUE">TRUE</option>
+                  </select>
+                </td>
+              </tr>
+            `).join("")}
+          </table>
+          <div class="feedback" id="fb-${item.blockId}"></div>
+        </div>`;
+    } else if (item.type === "match_block") {
+      html += `
+        <div class="q-card dys-block" id="card-${item.blockId}">
+          <div class="dys-title">${item.title}</div>
+          <table class="dys-table">
+            ${item.rows.map(r => `
+              <tr class="dys-row match-row" id="drow-${r.id}">
+                <td>${r.term}</td>
+                <td>
+                  <select class="dys-select" id="dsel-${r.id}" onchange="answerMatchBlock('${item.blockId}', ${r.id})">
+                    <option value="">Seç...</option>
+                    ${item.options.map(opt => `<option value="${opt.replace(/"/g, '&quot;')}">${opt}</option>`).join("")}
+                  </select>
+                  <div class="row-fb" id="rfb-${r.id}"></div>
+                </td>
+              </tr>
+            `).join("")}
+          </table>
+          <div class="feedback" id="fb-${item.blockId}"></div>
+        </div>`;
+    }
+  });
+
+  root.innerHTML = html;
+}
+
+function answerMC(id, chosenIdx) {
+  if (state.answered[id]) return;
+  const q = ITEMS.find(x => x.type === "mc" && x.id === id);
+  const isOk = chosenIdx === q.ans;
+  state.answered[id] = { correct: isOk };
+
+  q.options.forEach((_, idx) => {
+    const btn = document.getElementById(`opt-${id}-${idx}`);
+    btn.disabled = true;
+    if (idx === q.ans) btn.classList.add("correct");
+    else if (idx === chosenIdx && !isOk) btn.classList.add("wrong");
+  });
+
+  document.getElementById(`card-${id}`).classList.add(isOk ? "is-correct" : "is-wrong");
+  const fb = document.getElementById(`fb-${id}`);
+  fb.className = `feedback show ${isOk ? "ok" : "no"}`;
+  fb.innerHTML = `
+    <div class="fb-head">${isOk ? "✓ Doğru!" : "✗ Yanlış — Doğru cevap: " + q.options[q.ans]}</div>
+    <div class="fb-exp">${q.exp}</div>
+    ${refLinksHtml(q.ref)}
+  `;
+  updateStats();
+}
+
+function answerTFBlock(blockId, rowId) {
+  if (state.answered[rowId]) return;
+  const sel = document.getElementById(`dsel-${rowId}`);
+  const val = sel.value;
+  if (!val) return;
+
+  const block = ITEMS.find(x => x.type === "tf_block" && x.blockId === blockId);
+  const row = block.rows.find(r => r.id === rowId);
+  const isOk = val === row.ans;
+  state.answered[rowId] = { correct: isOk };
+
+  sel.disabled = true;
+  sel.classList.add(isOk ? "ok" : "no");
+  document.getElementById(`drow-${rowId}`).classList.add(isOk ? "ok" : "no");
+
+  const rfb = document.getElementById(`rfb-${rowId}`);
+  rfb.className = `row-fb show ${isOk ? "ok" : "no"}`;
+  rfb.innerHTML = `<strong>${isOk ? "✓ Doğru!" : "✗ Yanlış (Doğru: " + row.ans + ")"}</strong> — ${row.exp}`;
+
+  const fbBlock = document.getElementById(`fb-${blockId}`);
+  if (!fbBlock.classList.contains("show")) {
+    fbBlock.className = "feedback show";
+    fbBlock.innerHTML = refLinksHtml(block.ref);
+  }
+  updateStats();
+}
+
+function answerMatchBlock(blockId, rowId) {
+  if (state.answered[rowId]) return;
+  const sel = document.getElementById(`dsel-${rowId}`);
+  const val = sel.value;
+  if (!val) return;
+
+  const block = ITEMS.find(x => x.type === "match_block" && x.blockId === blockId);
+  const row = block.rows.find(r => r.id === rowId);
+  const isOk = val === row.ans;
+  state.answered[rowId] = { correct: isOk };
+
+  sel.disabled = true;
+  sel.classList.add(isOk ? "ok" : "no");
+  document.getElementById(`drow-${rowId}`).classList.add(isOk ? "ok" : "no");
+
+  const rfb = document.getElementById(`rfb-${rowId}`);
+  rfb.className = `row-fb show ${isOk ? "ok" : "no"}`;
+  rfb.innerHTML = `<strong>${isOk ? "✓ Doğru!" : "✗ Yanlış — Doğru: " + row.ans}</strong><br>${row.exp}`;
+
+  const fbBlock = document.getElementById(`fb-${blockId}`);
+  if (!fbBlock.classList.contains("show")) {
+    fbBlock.className = "feedback show";
+    fbBlock.innerHTML = refLinksHtml(block.ref);
+  }
+  updateStats();
+}
+
+function resetAll() {
+  if (!confirm("Tüm cevaplarınız sıfırlansın mı?")) return;
+  state.answered = {};
+  updateStats();
+  renderAll();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+renderAll();
+</script>
+</body>
+</html>
